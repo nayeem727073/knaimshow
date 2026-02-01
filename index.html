@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>K NAiM SHOW | Digital Universe Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Orbitron',sans-serif}
+
+body {
+  background: #000;
+  min-height: 100vh;
+  color: #fff;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Matrix background */
+#matrixCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  opacity: 0.15;
+}
+
+/* Progress bar */
+.progress-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: rgba(0, 40, 55, 0.5);
+  z-index: 1000;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #003c44, #00fff7);
+  transition: width 0.3s ease;
+}
+
+/* Loading screen */
+.loading-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  transition: opacity 1s ease;
+}
+
+.loading-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-text {
+  font-size: 1.8rem;
+  color: #00fff7;
+  margin-bottom: 30px;
+  text-shadow: 0 0 10px #00fff7;
+  letter-spacing: 3px;
+}
+
+/* Main container */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.container.fade-in {
+  opacity: 1;
+}
+
+/* Logo reveal animation */
+.logo-container {
+  position: relative;
+  margin: 40px auto;
+  width: 300px;
+  height: 120px;
+  overflow: hidden;
+}
+
+.logo-glitch {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.logo-text {
+  font-size: 3.5rem;
+  font-weight: 800;
+  color: transparent;
+  background: linear-gradient(to right, #00fff7, #00ffaa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-align: center;
+  line-height: 120px;
+  text-shadow: 0 0 20px rgba(0, 255, 247, 0.5);
+  position: relative;
+  z-index: 1;
+}
+
+/* Animated title */
+.animated-title {
+  text-align: center;
+  margin: 20px 0 40px;
+  overflow: hidden;
+}
+
+.title-line {
+  display: block;
+  font-size: 2.2rem;
+  color: #00fff7;
+  margin-bottom: 10px;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* Tagline */
+.tagline {
+  text-align: center;
+  margin: 30px 0;
+  letter-spacing: 4px;
+  color: #9ff;
+  font-size: 1.2rem;
+  opacity: 0;
+}
+
+/* Links grid */
+.links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 25px;
+  margin: 40px 0;
+}
+
+/* 🔥 CYBER BUTTON */
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 25px;
+  border-radius: 18px;
+  text-decoration: none;
+  color: #00fff7;
+  background: rgba(0, 40, 55, 0.6);
+  border: 1px solid rgba(0, 255, 247, 0.5);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 25px rgba(0, 255, 247, 0.3);
+  transition: .4s cubic-bezier(.175, .885, .32, 1.275);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+/* serial */
+.card::before {
+  content: attr(data-serial);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid #00fff7;
+}
+
+/* neon wave */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(120deg, transparent, #00fff7, transparent);
+  opacity: 0;
+  transition: .4s;
+}
+
+.card:hover::after {
+  opacity: .25;
+}
+
+.card:hover {
+  transform: translateY(-12px) scale(1.04);
+  box-shadow: 0 0 45px rgba(0, 255, 247, 0.8);
+}
+
+.icon {
+  font-size: 1.8rem;
+  color: #00ffaa;
+}
+
+.card span {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+/* ripple */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(0, 255, 247, 0.6);
+  transform: scale(0);
+  animation: ripple .6s linear;
+}
+
+@keyframes ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* About box */
+.about-box {
+  background: rgba(0, 40, 55, 0.3);
+  border: 1px solid rgba(0, 255, 247, 0.3);
+  border-radius: 15px;
+  padding: 40px;
+  margin: 60px auto;
+  max-width: 800px;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  opacity: 0;
+}
+
+.about-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, transparent, rgba(0, 255, 247, 0.1), transparent);
+  z-index: -1;
+}
+
+.good-text {
+  font-size: 5rem;
+  font-weight: 800;
+  color: transparent;
+  background: linear-gradient(to right, #00fff7, #00ffaa, #00fff7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-align: center;
+  margin-bottom: 30px;
+  text-shadow: 0 0 30px rgba(0, 255, 247, 0.7);
+}
+
+.intro-message {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: #ccf;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+  min-height: 100px;
+  border-left: 2px solid #00fff7;
+  padding-left: 20px;
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 3px;
+  height: 1.2rem;
+  background-color: #00fff7;
+  margin-left: 2px;
+  animation: blink 1s infinite;
+  vertical-align: middle;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* Footer */
+.footer {
+  margin: 40px 0;
+  font-size: .9rem;
+  letter-spacing: 2px;
+  opacity: .7;
+  text-align: center;
+  opacity: 0;
+}
+
+/* Glitch effect */
+.glitch {
+  position: relative;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glitch::before {
+  left: 2px;
+  text-shadow: -1px 0 #ff00ff;
+  clip: rect(24px, 550px, 90px, 0);
+  animation: glitch-anim 5s infinite linear alternate-reverse;
+}
+
+.glitch::after {
+  left: -2px;
+  text-shadow: -1px 0 #00ffff;
+  clip: rect(85px, 550px, 140px, 0);
+  animation: glitch-anim2 1s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim {
+  0% { clip: rect(42px, 9999px, 44px, 0); }
+  5% { clip: rect(12px, 9999px, 59px, 0); }
+  10% { clip: rect(48px, 9999px, 29px, 0); }
+  15.0% { clip: rect(42px, 9999px, 73px, 0); }
+  20% { clip: rect(63px, 9999px, 27px, 0); }
+  25% { clip: rect(34px, 9999px, 55px, 0); }
+  30.0% { clip: rect(86px, 9999px, 73px, 0); }
+  35% { clip: rect(20px, 9999px, 20px, 0); }
+  40% { clip: rect(26px, 9999px, 60px, 0); }
+  45% { clip: rect(25px, 9999px, 66px, 0); }
+  50% { clip: rect(57px, 9999px, 98px, 0); }
+  55.0% { clip: rect(5px, 9999px, 46px, 0); }
+  60.0% { clip: rect(82px, 9999px, 31px, 0); }
+  65% { clip: rect(54px, 9999px, 27px, 0); }
+  70% { clip: rect(28px, 9999px, 99px, 0); }
+  75% { clip: rect(45px, 9999px, 69px, 0); }
+  80% { clip: rect(23px, 9999px, 85px, 0); }
+  85.0% { clip: rect(54px, 9999px, 84px, 0); }
+  90% { clip: rect(45px, 9999px, 47px, 0); }
+  95% { clip: rect(37px, 9999px, 20px, 0); }
+  100% { clip: rect(4px, 9999px, 91px, 0); }
+}
+
+@keyframes glitch-anim2 {
+  0% { clip: rect(65px, 9999px, 100px, 0); }
+  5% { clip: rect(52px, 9999px, 74px, 0); }
+  10% { clip: rect(79px, 9999px, 85px, 0); }
+  15.0% { clip: rect(75px, 9999px, 5px, 0); }
+  20% { clip: rect(67px, 9999px, 61px, 0); }
+  25% { clip: rect(14px, 9999px, 79px, 0); }
+  30.0% { clip: rect(1px, 9999px, 66px, 0); }
+  35% { clip: rect(86px, 9999px, 30px, 0); }
+  40% { clip: rect(23px, 9999px, 98px, 0); }
+  45% { clip: rect(85px, 9999px, 72px, 0); }
+  50% { clip: rect(71px, 9999px, 75px, 0); }
+  55.0% { clip: rect(2px, 9999px, 48px, 0); }
+  60.0% { clip: rect(30px, 9999px, 16px, 0); }
+  65% { clip: rect(59px, 9999px, 50px, 0); }
+  70% { clip: rect(41px, 9999px, 62px, 0); }
+  75% { clip: rect(2px, 9999px, 82px, 0); }
+  80% { clip: rect(47px, 9999px, 73px, 0); }
+  85.0% { clip: rect(3px, 9999px, 27px, 0); }
+  90% { clip: rect(40px, 9999px, 86px, 0); }
+  95% { clip: rect(45px, 9999px, 72px, 0); }
+  100% { clip: rect(23px, 9999px, 49px, 0); }
+}
+
+/* Mobile responsiveness */
+@media(max-width: 768px) {
+  .logo-container {
+    width: 250px;
+    height: 100px;
+  }
+  
+  .logo-text {
+    font-size: 2.8rem;
+    line-height: 100px;
+  }
+  
+  .title-line {
+    font-size: 1.8rem;
+  }
+  
+  .good-text {
+    font-size: 4rem;
+  }
+  
+  .links {
+    grid-template-columns: 1fr;
+  }
+  
+  .about-box {
+    padding: 25px;
+    margin: 40px 20px;
+  }
+}
+
+@media(max-width: 480px) {
+  .logo-text {
+    font-size: 2.2rem;
+  }
+  
+  .title-line {
+    font-size: 1.5rem;
+  }
+  
+  .good-text {
+    font-size: 3rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Matrix background -->
+<canvas id="matrixCanvas"></canvas>
+
+<!-- Progress bar -->
+<div class="progress-container">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<!-- Loading screen -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-text" id="loadingText">INTRODUCE THE OPTION...</div>
+</div>
+
+<!-- Main content (initially hidden) -->
+<div class="container" id="mainContainer">
+  <!-- Logo with glitch effect -->
+  <div class="logo-container">
+    <div class="logo-glitch" id="logoGlitch"></div>
+    <div class="logo-text glitch" data-text="K NAiM SHOW" id="logoText">K NAiM show</div>
+  </div>
+
+  <!-- Animated title -->
+  <div class="animated-title" id="animatedTitle">
+    <span class="title-line" id="titleLine1">WELCOME TO THE</span>
+    <span class="title-line" id="titleLine2">K NAiM SHOW</span>
+  </div>
+
+  <!-- Tagline -->
+  <p class="tagline" id="tagline">CONNECT • CREATE • COLLABORATE</p>
+
+  <!-- Links grid -->
+  <div class="links" id="linksGrid">
+    <a class="card" data-serial="01" href="https://www.facebook.com/knaimshow" target="_blank">
+      <div class="icon"><i class="fab fa-"></i></div><span>Facebook</span>
+    </a>
+
+    <a class="card" data-serial="02" href="https://www.youtube.com/@knaimshow" target="_blank">
+      <div class="icon"><i class="fab fa-"></i></div><span>YouTube</span>
+    </a>
+
+    <a class="card" data-serial="03" href="https://wa.me/8801765727073" target="_blank">
+      <div class="icon"><i class="fab fa-"></i></div><span>WhatsApp</span>
+    </a>
+
+    <a class="card" data-serial="04" href="mailto:hnayeemhasan02@gmail.com">
+      <div class="icon"><i class="fas fa-envelope"></i></div><span>Gmail</span>
+    </a>
+
+    <a class="card" data-serial="05" href="https://www.instagram.com/knaim_15/" target="_blank">
+      <div class="icon"><i class="fab fa-"></i></div><span>Instagram</span>
+    </a>
+
+    <a class="card" data-serial="05" href="https://www.tiktok.com/@knaimshow?lang=en" target="_blank">
+      <div class="icon"><i class="fab fa-"></i></div><span>TikTok</span>
+    </a>
+
+    <a class="card" data-serial="05" href="https://www.linkedin.com/in/nayeem-hasan-bbba662aa/https://www.linkedin.com/in/nayeem-hasan-bbba662aa/" target="_blank">
+      <div class="icon"><i class="fab fa-"></i></div><span>Linked in</span>
+    </a>
+
+    <a class="card" data-serial="06" href="https://discord.gg/Vb6DQjQeE6" target="_blank">
+      <div class="icon"><i class="fab discord"></i></div><span>Discord</span>
+    </a>
+  </div>
+
+  <!-- About box -->
+  <div class="about-box" id="aboutBox">
+    <div class="good-text">iNFO</div>
+    <div class="intro-message" id="introMessage"></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer" id="footer">DEV. BY MD.NAiM HOSSAIN</div>
+</div>
+
+<!-- Audio elements -->
+<audio id="introSound" src="https://assets.mixkit.co/sfx/preview/mixkit-sci-fi-cyber-alert-1001.mp3"></audio>
+<audio id="clickSound" src="https://assets.mixkit.co/sfx/preview/mixkit-electronic-retro-block-hit-2185.mp3"></audio>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Elements
+  const loadingScreen = document.getElementById('loadingScreen');
+  const loadingText = document.getElementById('loadingText');
+  const mainContainer = document.getElementById('mainContainer');
+  const progressBar = document.getElementById('progressBar');
+  const logoGlitch = document.getElementById('logoGlitch');
+  const logoText = document.getElementById('logoText');
+  const titleLine1 = document.getElementById('titleLine1');
+  const titleLine2 = document.getElementById('titleLine2');
+  const tagline = document.getElementById('tagline');
+  const linksGrid = document.getElementById('linksGrid');
+  const aboutBox = document.getElementById('aboutBox');
+  const footer = document.getElementById('footer');
+  const introMessage = document.getElementById('introMessage');
+  const introSound = document.getElementById('introSound');
+  const clickSound = document.getElementById('clickSound');
+  
+  // Matrix variables
+  const matrixCanvas = document.getElementById('matrixCanvas');
+  const ctx = matrixCanvas.getContext('2d');
+  matrixCanvas.width = window.innerWidth;
+  matrixCanvas.height = window.innerHeight;
+  
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%\"'#&_(),.;:?!\\|{}<>[]^~";
+  const charArray = chars.split("");
+  const fontSize = 14;
+  const columns = matrixCanvas.width / fontSize;
+  const drops = [];
+  
+  for (let i = 0; i < columns; i++) {
+    drops[i] = 1;
+  }
+  
+  // Typing effect variables
+  const introText = "K NAiM show.On this channel, we bring you real-life events and true stories—stories that happen around us but often go unnoticed.Every piece of content on K NAiM SHOW is created with reality and authenticity in mind, so viewers can:👉 Learn something valuable👉 Relate it to their own lives👉 And avoid making the same mistakes in the futureOur goal is not to judge, but to:🔹 Learn from mistakes🔹 Understand reality🔹 And grow into better versions of ourselvesIf you’re interested in real events, life lessons, and facing the truth—K NAiM SHOW is your place.👉 Subscribe, stay tuned, and discover the truth.";
+  let charIndex = 0;
+  let typingSpeed = 50;
+  
+  // Progress simulation
+  let progress = 0;
+  const progressInterval = setInterval(() => {
+    progress += Math.random() * 10;
+    if (progress > 100) progress = 100;
+    progressBar.style.width = progress + '%';
+    
+    // Update loading text
+    if (progress < 30) {
+      loadingText.textContent = "LOADING YOUR SCREEN..";
+    } else if (progress < 60) {
+      loadingText.textContent = "LOADING YOUR BIO DATA...";
+    } else if (progress < 90) {
+      loadingText.textContent = "SNEEZING ELS...";
+    } else {
+      loadingText.textContent = "READY TO CONNECT...";
+    }
+    
+    // When progress completes
+    if (progress >= 100) {
+      clearInterval(progressInterval);
+      setTimeout(initiateReveal, 800);
+    }
+  }, 200);
+  
+  // Main reveal function
+  function initiateReveal() {
+    // Play intro sound
+    introSound.play();
+    
+    // Fade out loading screen
+    loadingScreen.classList.add('fade-out');
+    
+    // Wait for fade out then show main content
+    setTimeout(() => {
+      loadingScreen.style.display = 'none';
+      mainContainer.classList.add('fade-in');
+      
+      // Start the reveal sequence
+      startRevealSequence();
+    }, 1000);
+  }
+  
+  // Reveal sequence with GSAP animations
+  function startRevealSequence() {
+    // Logo glitch effect
+    gsap.to(logoGlitch, {
+      opacity: 1,
+      duration: 0.1,
+      repeat: 15,
+      yoyo: true,
+      onComplete: () => {
+        // Logo emerges from matrix
+        gsap.fromTo(logoText, 
+          { opacity: 0, scale: 0.5, filter: "blur(10px)" },
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.5, ease: "power3.out" }
+        );
+        
+        // Remove glitch effect after reveal
+        gsap.to(logoGlitch, { opacity: 0, duration: 0.5, delay: 1 });
+        
+        // Animate title lines
+        gsap.to(titleLine1, { opacity: 1, y: 0, duration: 1, delay: 0.5, ease: "power3.out" });
+        gsap.to(titleLine2, { opacity: 1, y: 0, duration: 1, delay: 0.8, ease: "power3.out" });
+        
+        // Animate tagline
+        gsap.to(tagline, { opacity: 1, duration: 1, delay: 1.3 });
+        
+        // Animate links
+        gsap.to(".card", {
+          opacity: 1,
+          y: 0,
+          stagger: 0.15,
+          duration: 0.8,
+          delay: 1.6,
+          ease: "power3.out"
+        });
+        
+        // Animate about box
+        gsap.to(aboutBox, { opacity: 1, duration: 1, delay: 2.2 });
+        
+        // Animate footer
+        gsap.to(footer, { opacity: 1, duration: 1, delay: 2.5 });
+        
+        // Start typing effect
+        setTimeout(startTypingEffect, 2500);
+      }
+    });
+  }
+  
+  // Typing effect for intro message
+  function startTypingEffect() {
+    const typingInterval = setInterval(() => {
+      if (charIndex < introText.length) {
+        introMessage.innerHTML = introText.substring(0, charIndex + 1) + '<span class="typing-cursor"></span>';
+        charIndex++;
+        
+        // Randomly add a glitch effect
+        if (Math.random() > 0.9) {
+          introMessage.style.textShadow = "0 0 10px #00fff7";
+          setTimeout(() => {
+            introMessage.style.textShadow = "none";
+          }, 100);
+        }
+      } else {
+        clearInterval(typingInterval);
+        introMessage.innerHTML = introText + '<span class="typing-cursor"></span>';
+      }
+    }, typingSpeed);
+  }
+  
+  // Matrix effect
+  function drawMatrix() {
+    // Semi-transparent black rectangle to create trail effect
+    ctx.fillStyle = "rgba(0, 0, 0, 0.04)";
+    ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+    
+    ctx.fillStyle = "#00fff7";
+    ctx.font = fontSize + "px 'Orbitron'";
+    
+    for (let i = 0; i < drops.length; i++) {
+      const text = charArray[Math.floor(Math.random() * charArray.length)];
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      
+      // Send drop back to top after it crosses the screen
+      // Randomly reset drop
+      if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+  
+  // Resize handler
+  function resizeCanvas() {
+    matrixCanvas.width = window.innerWidth;
+    matrixCanvas.height = window.innerHeight;
+    
+    // Reset columns
+    const newColumns = matrixCanvas.width / fontSize;
+    while (drops.length < newColumns) {
+      drops.push(1);
+    }
+    while (drops.length > newColumns) {
+      drops.pop();
+    }
+  }
+  
+  window.addEventListener('resize', resizeCanvas);
+  
+  // Click sound and ripple effect for cards
+  document.querySelectorAll('.card').forEach(btn => {
+    btn.addEventListener('click', e => {
+      clickSound.currentTime = 0;
+      clickSound.play();
+      
+      const r = document.createElement('span');
+      r.className = 'ripple';
+      const b = btn.getBoundingClientRect();
+      r.style.left = (e.clientX - b.left) + 'px';
+      r.style.top = (e.clientY - b.top) + 'px';
+      btn.appendChild(r);
+      setTimeout(() => r.remove(), 600);
+    });
+  });
+  
+  // Start matrix animation
+  setInterval(drawMatrix, 35);
+  
+  // Initial draw
+  drawMatrix();
+});
+</script>
+</body>
+</html>
